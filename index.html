@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Video học tương tác - Câu điều kiện loại 3</title>
+<style>
+  :root {
+    --bg: #08111f;
+    --panel: #111c2f;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --line: rgba(255,255,255,.14);
+    --accent: #38bdf8;
+    --accent2: #f97316;
+    --ok: #16a34a;
+    --bad: #dc2626;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 10% 0%, #1d4ed8 0, rgba(29,78,216,.10) 32%, transparent 52%),
+                radial-gradient(circle at 90% 10%, rgba(249,115,22,.42) 0, rgba(249,115,22,.08) 30%, transparent 54%),
+                linear-gradient(135deg, #08111f, #0f172a 55%, #111827);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header { padding: 28px clamp(16px, 4vw, 54px) 18px; border-bottom: 1px solid var(--line); }
+  .eyebrow { color: var(--accent); font-weight: 900; letter-spacing: .09em; text-transform: uppercase; font-size: 12px; }
+  h1 { margin: 8px 0 8px; font-size: clamp(28px, 5vw, 50px); line-height: 1.05; }
+  .subtitle { max-width: 920px; color: #dbeafe; font-size: 16px; line-height: 1.62; margin:0; }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 350px; gap:20px; padding: 20px clamp(16px, 4vw, 54px) 38px; }
+  .player-wrap, .panel {
+    background: rgba(17,28,47,.82);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: 0 24px 80px rgba(0,0,0,.28);
+  }
+  .player-wrap { padding:16px; position:relative; overflow:hidden; }
+  video { display:block; width:100%; border-radius:18px; background:#000; }
+  .lesson-strip { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:14px; }
+  .mini-card { background: rgba(255,255,255,.07); border: 1px solid var(--line); border-radius:16px; padding:12px; }
+  .mini-card strong { display:block; color:#fff; margin-bottom:4px; }
+  .mini-card span { color: var(--muted); font-size:13px; line-height:1.45; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:14px 2px 0; flex-wrap:wrap; }
+  .progress-shell { height:10px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; flex:1 1 240px; }
+  .progress-bar { height:100%; width:0%; background:linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .22s; }
+  .score-pill { border:1px solid var(--line); border-radius:999px; padding:8px 12px; background:rgba(255,255,255,.07); font-weight:900; white-space:nowrap; }
+  aside { display:flex; flex-direction:column; gap:14px; }
+  .panel { padding:16px; }
+  h2 { font-size:18px; margin:0 0 12px; }
+  .formula { background: rgba(56,189,248,.10); border:1px solid rgba(56,189,248,.35); border-radius:16px; padding:12px; line-height:1.65; color:#e0f2fe; }
+  .chapter { width:100%; text-align:left; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:var(--text); border-radius:14px; padding:10px 12px; margin:6px 0; cursor:pointer; font-weight:800; }
+  .chapter:hover { border-color: var(--accent); background:rgba(56,189,248,.10); }
+  .checkpoint-list { margin:0; padding:0; list-style:none; }
+  .checkpoint-list li { display:flex; gap:9px; align-items:flex-start; padding:8px 0; color:#dbeafe; border-bottom:1px dashed rgba(255,255,255,.10); }
+  .checkpoint-list li:last-child { border-bottom:0; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#64748b; margin-top:6px; flex:0 0 auto; }
+  .dot.done { background: var(--ok); }
+  .dot.miss { background: var(--bad); }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; }
+  button.primary, button.secondary { border:none; border-radius:14px; padding:10px 14px; cursor:pointer; font-weight:900; }
+  button.primary { background:linear-gradient(135deg, var(--accent), #60a5fa); color:#07111f; }
+  button.secondary { background:rgba(255,255,255,.10); color:var(--text); border:1px solid var(--line); }
+  .note { width:100%; min-height:102px; resize:vertical; border-radius:14px; padding:12px; border:1px solid var(--line); background:rgba(255,255,255,.08); color:var(--text); font-family:inherit; }
+  .modal-backdrop { position:fixed; inset:0; background:rgba(2,6,23,.76); display:none; align-items:center; justify-content:center; padding:18px; z-index:50; }
+  .modal { width:min(720px,100%); background:var(--card); color:#111827; border-radius:26px; padding:24px; box-shadow:0 30px 120px rgba(0,0,0,.45); }
+  .modal h3 { margin:0 0 8px; font-size:24px; }
+  .question { color:#374151; line-height:1.6; font-size:17px; margin:0 0 16px; }
+  .choice { display:block; width:100%; text-align:left; border:1px solid #e5e7eb; background:#f8fafc; border-radius:14px; padding:12px 14px; margin:8px 0; cursor:pointer; font-weight:800; }
+  .choice:hover { border-color:#38bdf8; background:#eff6ff; }
+  .choice.correct { background:#dcfce7; border-color:#22c55e; }
+  .choice.wrong { background:#fee2e2; border-color:#ef4444; }
+  .feedback { min-height:44px; margin:12px 0; line-height:1.5; color:#374151; }
+  .hidden { display:none !important; }
+  .result { background:#fff7ed; border:1px solid #fb923c; border-radius:16px; padding:12px; margin-top:10px; }
+  footer { padding:0 clamp(16px, 4vw, 54px) 34px; color:#cbd5e1; font-size:13px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } .lesson-strip { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Interactive grammar video</div>
+  <h1>Câu điều kiện loại 3: học qua video + câu hỏi tương tác</h1>
+  <p class="subtitle">Video sẽ tự tạm dừng ở các mốc quan trọng. Học sinh trả lời câu hỏi để mở tiếp video, nhận gợi ý khi sai, xem điểm và ghi chú trong lúc học.</p>
+</header>
+<main>
+  <section class="player-wrap">
+    <video id="video" controls playsinline webkit-playsinline preload="metadata">
+      <source src="video.mp4" type="video/mp4">
+      Trình duyệt của bạn không hỗ trợ video HTML5.
+    </video>
+    <div class="topbar">
+      <div class="progress-shell" aria-label="Tiến độ học"><div id="progress" class="progress-bar"></div></div>
+      <div class="score-pill" id="scorePill">Điểm: 0/0</div>
+    </div>
+    <div class="lesson-strip">
+      <div class="mini-card"><strong>1. Xem video</strong><span>Video tự dừng tại checkpoint để kiểm tra hiểu bài.</span></div>
+      <div class="mini-card"><strong>2. Trả lời câu hỏi</strong><span>Chọn đáp án, xem giải thích và bấm tiếp tục.</span></div>
+      <div class="mini-card"><strong>3. Xem tổng kết</strong><span>Cuối bài có điểm số và phần cần ôn lại.</span></div>
+    </div>
+  </section>
+  <aside>
+    <div class="panel">
+      <h2>Công thức trọng tâm</h2>
+      <div class="formula">
+        <strong>If + S + had + V3/V-ed,</strong><br>
+        <strong>S + would/could/might + have + V3/V-ed.</strong><br>
+        <span>Ví dụ: If I had studied harder, I would have passed the exam.</span>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Mục lục nhanh</h2>
+      <div id="chapters"></div>
+    </div>
+    <div class="panel">
+      <h2>Checkpoint</h2>
+      <ul id="checkpointList" class="checkpoint-list"></ul>
+      <div class="controls" style="margin-top:12px">
+        <button class="secondary" id="resetBtn">Làm lại</button>
+        <button class="primary" id="summaryBtn">Xem tổng kết</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Ghi chú của tôi</h2>
+      <textarea id="notes" class="note" placeholder="Ví dụ: Loại 3 = giả định trái với quá khứ..."></textarea>
+    </div>
+  </aside>
+</main>
+<footer>Gợi ý: mở bằng Chrome, Edge hoặc Safari. Tiến độ và ghi chú được lưu trên trình duyệt của học sinh.</footer>
+
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3>
+    <div id="question" class="question"></div>
+    <div id="choices"></div>
+    <div id="feedback" class="feedback"></div>
+    <div class="controls">
+      <button id="hintBtn" class="secondary">Gợi ý</button>
+      <button id="continueBtn" class="primary hidden">Tiếp tục video</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const checkpoints = [{"time": 8, "title": "Checkpoint 1: Khái niệm", "question": "Câu điều kiện loại 3 thường dùng để nói về điều gì?", "choices": ["Một sự thật hiển nhiên ở hiện tại", "Một điều không có thật trong quá khứ và kết quả giả định của nó", "Một kế hoạch chắc chắn trong tương lai", "Một thói quen lặp lại hằng ngày"], "answer": 1, "hint": "Hãy chú ý từ khóa: past unreal situation — tình huống không thật trong quá khứ.", "explain": "Đúng. Câu điều kiện loại 3 diễn tả giả định trái với quá khứ: sự việc đã không xảy ra, nên kết quả chỉ là giả định."}, {"time": 20, "title": "Checkpoint 2: Cấu trúc mệnh đề If", "question": "Cấu trúc đúng của mệnh đề điều kiện trong câu điều kiện loại 3 là gì?", "choices": ["If + S + V hiện tại đơn", "If + S + had + V3/V-ed", "If + S + will + V", "If + S + was/were + V-ing"], "answer": 1, "hint": "Loại 3 nhìn về quá khứ, vì vậy mệnh đề If dùng quá khứ hoàn thành.", "explain": "Đúng. Mệnh đề If của câu điều kiện loại 3 là: If + S + had + V3/V-ed."}, {"time": 33, "title": "Checkpoint 3: Cấu trúc mệnh đề chính", "question": "Mệnh đề chính trong câu điều kiện loại 3 thường có dạng nào?", "choices": ["S + will + V", "S + would/could/might + have + V3/V-ed", "S + am/is/are + V-ing", "S + had + V3/V-ed"], "answer": 1, "hint": "Kết quả giả định trong quá khứ thường có 'would have / could have / might have'.", "explain": "Đúng. Mệnh đề chính dùng: S + would/could/might + have + V3/V-ed."}, {"time": 47, "title": "Checkpoint 4: Chọn câu đúng", "question": "Chọn câu điều kiện loại 3 đúng về ngữ pháp.", "choices": ["If I studied harder, I would pass the exam.", "If I had studied harder, I would have passed the exam.", "If I have studied harder, I will pass the exam.", "If I had study harder, I would have pass the exam."], "answer": 1, "hint": "Tìm công thức: If + had + V3, would have + V3.", "explain": "Đúng. 'If I had studied harder, I would have passed the exam' có đủ hai phần: had studied và would have passed."}, {"time": 61, "title": "Checkpoint 5: Dấu phẩy", "question": "Khi mệnh đề If đứng trước mệnh đề chính, ta thường dùng dấu câu nào?", "choices": ["Dấu chấm than sau mệnh đề If", "Dấu phẩy giữa hai mệnh đề", "Không bao giờ dùng dấu câu", "Dấu hai chấm sau chủ ngữ"], "answer": 1, "hint": "Ví dụ: If I had known, I would have helped.", "explain": "Đúng. Khi mệnh đề If đứng đầu câu, ta thường đặt dấu phẩy trước mệnh đề chính."}, {"time": 75, "title": "Checkpoint 6: Biến thể với Could/Might", "question": "Trong câu điều kiện loại 3, 'could have + V3' thường nhấn mạnh điều gì?", "choices": ["Một khả năng trong quá khứ nhưng đã không xảy ra", "Một mệnh lệnh ở hiện tại", "Một thói quen trong quá khứ", "Một sự thật khoa học"], "answer": 0, "hint": "Could liên quan đến khả năng; would liên quan đến kết quả; might liên quan đến khả năng không chắc chắn.", "explain": "Đúng. 'Could have + V3' diễn tả một khả năng trong quá khứ, nhưng thực tế điều đó đã không xảy ra."}, {"time": 91, "title": "Checkpoint 7: Đảo ngữ loại 3", "question": "Câu nào là dạng đảo ngữ đúng của 'If I had known the truth, I would have told you'?", "choices": ["Had I known the truth, I would have told you.", "Have I known the truth, I would have told you.", "Did I know the truth, I would have told you.", "Would I have known the truth, I told you."], "answer": 0, "hint": "Đảo ngữ loại 3 bỏ 'if' và đưa 'had' lên trước chủ ngữ.", "explain": "Đúng. Đảo ngữ loại 3: Had + S + V3/V-ed, S + would/could/might + have + V3/V-ed."}];
+const chapters = [{"label": "1. Mở đầu / khái niệm", "time": 0}, {"label": "2. Cấu trúc If + had + V3", "time": 18}, {"label": "3. Would/Could/Might have + V3", "time": 31}, {"label": "4. Ví dụ nhận diện", "time": 45}, {"label": "5. Dấu câu và vị trí mệnh đề", "time": 58}, {"label": "6. Biến thể thường gặp", "time": 73}, {"label": "7. Đảo ngữ và tổng kết", "time": 88}];
+const storageKey = 'third_conditional_interactive_video_v1';
+const video = document.getElementById('video');
+video.playsInline = true;
+video.setAttribute('webkit-playsinline', '');
+const progress = document.getElementById('progress');
+const scorePill = document.getElementById('scorePill');
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modalTitle = document.getElementById('modalTitle');
+const question = document.getElementById('question');
+const choices = document.getElementById('choices');
+const feedback = document.getElementById('feedback');
+const continueBtn = document.getElementById('continueBtn');
+const hintBtn = document.getElementById('hintBtn');
+const checkpointList = document.getElementById('checkpointList');
+const chaptersEl = document.getElementById('chapters');
+const notes = document.getElementById('notes');
+let state = loadState();
+let activeIndex = null;
+let modalOpen = false;
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (saved && Array.isArray(saved.answers)) return saved;
+  } catch(e) {}
+  return { answers: [], notes: '' };
+}
+function saveState() { localStorage.setItem(storageKey, JSON.stringify(state)); }
+function fmtTime(s) { const m = Math.floor(s/60); const sec = Math.floor(s%60).toString().padStart(2,'0'); return `${m}:${sec}`; }
+function updateScore() {
+  const answered = state.answers.filter(a => a !== undefined && a !== null);
+  const correct = answered.filter(a => a.correct).length;
+  scorePill.textContent = `Điểm: ${correct}/${answered.length}`;
+}
+function renderChapters() {
+  chaptersEl.innerHTML = '';
+  chapters.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'chapter';
+    btn.textContent = `${ch.label} · ${fmtTime(ch.time)}`;
+    btn.addEventListener('click', () => { video.currentTime = ch.time; modalBackdrop.style.display = 'none'; modalOpen = false; video.play(); });
+    chaptersEl.appendChild(btn);
+  });
+}
+function renderCheckpoints() {
+  checkpointList.innerHTML = '';
+  checkpoints.forEach((cp, i) => {
+    const li = document.createElement('li');
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    const ans = state.answers[i];
+    if (ans?.correct) dot.classList.add('done');
+    if (ans && !ans.correct) dot.classList.add('miss');
+    const text = document.createElement('span');
+    text.innerHTML = `<strong>${fmtTime(cp.time)}</strong> · ${cp.title.replace(/^Checkpoint \d+: /,'')}`;
+    li.append(dot, text);
+    checkpointList.appendChild(li);
+  });
+  updateScore();
+}
+function showCheckpoint(i) {
+  if (modalOpen) return;
+  activeIndex = i;
+  modalOpen = true;
+  const cp = checkpoints[i];
+  video.pause();
+  modalTitle.textContent = cp.title;
+  question.textContent = cp.question;
+  choices.innerHTML = '';
+  feedback.textContent = '';
+  continueBtn.classList.add('hidden');
+  continueBtn.textContent = 'Tiếp tục video';
+  hintBtn.classList.remove('hidden');
+  cp.choices.forEach((choiceText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice';
+    btn.textContent = choiceText;
+    btn.addEventListener('click', () => chooseAnswer(idx));
+    choices.appendChild(btn);
+  });
+  modalBackdrop.style.display = 'flex';
+}
+function chooseAnswer(idx) {
+  const cp = checkpoints[activeIndex];
+  const all = [...document.querySelectorAll('.choice')];
+  all.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === cp.answer) btn.classList.add('correct');
+    if (i === idx && i !== cp.answer) btn.classList.add('wrong');
+  });
+  const correct = idx === cp.answer;
+  state.answers[activeIndex] = { chosen: idx, correct };
+  saveState();
+  feedback.innerHTML = correct ? cp.explain : `<strong>Chưa đúng.</strong> ${cp.hint}<br><br>${cp.explain}`;
+  continueBtn.classList.remove('hidden');
+  hintBtn.classList.add('hidden');
+  renderCheckpoints();
+}
+function showSummary() {
+  video.pause();
+  activeIndex = null;
+  modalOpen = true;
+  modalTitle.textContent = 'Tổng kết kết quả học';
+  const answered = state.answers.filter(a => a !== undefined && a !== null);
+  const correct = answered.filter(a => a.correct).length;
+  const rows = checkpoints.map((cp, i) => {
+    const ans = state.answers[i];
+    const status = !ans ? 'Chưa trả lời' : ans.correct ? 'Đúng' : 'Cần ôn lại';
+    return `<li><strong>${cp.title}</strong>: ${status}</li>`;
+  }).join('');
+  question.innerHTML = `<div class="result"><strong>Điểm hiện tại: ${correct}/${checkpoints.length}</strong><br>Học sinh nên xem lại các mục “Cần ôn lại”.</div><ul>${rows}</ul>`;
+  choices.innerHTML = '';
+  feedback.textContent = '';
+  hintBtn.classList.add('hidden');
+  continueBtn.textContent = 'Đóng tổng kết';
+  continueBtn.classList.remove('hidden');
+  modalBackdrop.style.display = 'flex';
+}
+function closeModalAndContinue() {
+  modalBackdrop.style.display = 'none';
+  modalOpen = false;
+  continueBtn.textContent = 'Tiếp tục video';
+  if (activeIndex !== null) video.play();
+}
+video.addEventListener('timeupdate', () => {
+  if (video.duration) progress.style.width = `${(video.currentTime / video.duration) * 100}%`;
+  checkpoints.forEach((cp, i) => {
+    if (video.currentTime >= cp.time && video.currentTime < cp.time + 1.25 && !state.answers[i]) showCheckpoint(i);
+  });
+});
+video.addEventListener('ended', showSummary);
+hintBtn.addEventListener('click', () => { if (activeIndex !== null) feedback.textContent = checkpoints[activeIndex].hint; });
+continueBtn.addEventListener('click', closeModalAndContinue);
+document.getElementById('resetBtn').addEventListener('click', () => {
+  state.answers = [];
+  saveState();
+  renderCheckpoints();
+  video.currentTime = 0;
+});
+document.getElementById('summaryBtn').addEventListener('click', showSummary);
+notes.value = state.notes || '';
+notes.addEventListener('input', () => { state.notes = notes.value; saveState(); });
+renderChapters();
+renderCheckpoints();
+updateScore();
+</script>
+</body>
+</html>
